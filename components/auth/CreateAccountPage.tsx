@@ -437,7 +437,7 @@ export function CreateAccountPage() {
                             setFirstName(e.target.value);
                             if (error) setError(null);
                           }}
-                          placeholder="Farid"
+                          
                           className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[13.5px] text-ink placeholder:text-muted focus:border-ink focus:outline-none transition-colors shadow-2xs"
                         />
                       </div>
@@ -457,7 +457,6 @@ export function CreateAccountPage() {
                             setLastName(e.target.value);
                             if (error) setError(null);
                           }}
-                          placeholder="Aliyev"
                           className="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[13.5px] text-ink placeholder:text-muted focus:border-ink focus:outline-none transition-colors shadow-2xs"
                         />
                       </div>
