@@ -2,7 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRightIcon,
   ClaspIcon,
@@ -36,34 +36,65 @@ import professionalCareImage from "@/app/images/professionalCare.png";
 import sterlingSilverImage from "@/app/images/sterlingSilver.png";
 import storageImage from "@/app/images/storage.png";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://user-api.sidra.gold/api/v1";
+
+type CareStep = {
+  order: number;
+  instruction: string;
+};
+
+type CareMaterial = {
+  code: string;
+  title: string;
+  summary: string;
+  avoid?: string;
+  steps?: CareStep[];
+};
+
+type JewelleryCareResponse = {
+  title?: string;
+  summary?: string;
+  materials?: CareMaterial[];
+};
+
 type GuideItem = {
+  code: string;
   title: string;
   subtitle: string;
   image: StaticImageData;
+  summary?: string;
+  avoid?: string;
+  steps?: CareStep[];
 };
 
-const CARE_GUIDES: GuideItem[] = [
+const DEFAULT_CARE_GUIDES: GuideItem[] = [
   {
+    code: "gold",
     title: "Gold & Platinum",
     subtitle: "Care Guide",
     image: goldPlatinumImage,
   },
   {
+    code: "silver",
     title: "Sterling Silver",
     subtitle: "Care Guide",
     image: sterlingSilverImage,
   },
   {
+    code: "diamonds",
     title: "Diamonds",
     subtitle: "Care Guide",
     image: diamondsImage,
   },
   {
+    code: "gemstones",
     title: "Gemstones",
     subtitle: "Care Guide",
     image: gemstonesImage,
   },
   {
+    code: "pearls",
     title: "Pearls",
     subtitle: "Care Guide",
     image: pearlsImage,
@@ -228,32 +259,83 @@ const TRUST_BADGES = [
 
 export function JewelleryPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [careData, setCareData] = useState<JewelleryCareResponse | null>(null);
+  const [selectedMaterialCode, setSelectedMaterialCode] =
+    useState<string>("gold");
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchJewelleryCare() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/trust/jewellery-care`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const payload: JewelleryCareResponse = json?.data ?? json;
+
+        if (active && payload) {
+          setCareData(payload);
+        }
+      } catch {
+        // API əlçatan olmazsa statik məzmun göstərilməyə davam edir
+      }
+    }
+
+    fetchJewelleryCare();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleFaq = (index: number) => {
     setOpenFaq((prev) => (prev === index ? null : index));
   };
+
+  // 5 kartın hamısı qorunur; API-dən gələn materiallar öz dinamik datası ilə birləşdirilir
+  const guides: GuideItem[] = DEFAULT_CARE_GUIDES.map((def) => {
+    const match = careData?.materials?.find((mat) => {
+      const apiKey = `${mat.code} ${mat.title}`.toLowerCase();
+      return (
+        apiKey.includes(def.code.toLowerCase()) ||
+        def.title.toLowerCase().includes(mat.code.toLowerCase())
+      );
+    });
+
+    if (!match) return def;
+
+    return {
+      ...def,
+      title: match.title || def.title,
+      summary: match.summary,
+      avoid: match.avoid,
+      steps: match.steps
+        ? [...match.steps].sort((a, b) => a.order - b.order)
+        : [],
+    };
+  });
+
+  const activeGuide =
+    guides.find((g) => g.code === selectedMaterialCode) || guides[0];
+
+  const displayCleaningSteps =
+    activeGuide?.steps && activeGuide.steps.length > 0
+      ? activeGuide.steps.map((s, idx) => ({
+          step: String(s.order > 0 ? s.order : idx + 1),
+          title: `Step ${s.order > 0 ? s.order : idx + 1}`,
+          text: s.instruction,
+        }))
+      : CLEANING_STEPS;
 
   return (
     <>
       <TopBar />
       <Header />
       <main className="flex-1 bg-cream-50">
-        {/* <div className="mx-auto max-w-[1440px] px-5 py-3 sm:px-8 lg:px-10">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-[12px] text-muted py-2"
-          >
-            <Link href="/" className="transition-colors hover:text-ink">
-              Home
-            </Link>
-            <span className="text-muted/60">/</span>
-            <span className="font-medium text-ink">Jewellery Care</span>
-          </nav>
-        </div> */}
-
         {/* Hero Banner */}
         <section className="relative overflow-hidden bg-cream-200">
-          <div className="relative min-h-[300px] sm:min-h-[360px] lg:min-h-[420px]">
+          <div className="relative min-h-75 sm:min-h-90 lg:min-h-105">
             <Image
               src={jewelleryHeroImage}
               alt="Jewellery Care"
@@ -262,21 +344,19 @@ export function JewelleryPage() {
               sizes="100vw"
               className="object-cover object-[78%_center] sm:object-[70%_center] lg:object-center"
             />
-            {/* Gradient wash from left to protect text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-cream-100/95 via-cream-100/60 to-transparent sm:via-cream-100/45" />
+            <div className="absolute inset-0 bg-linear-to-r from-cream-100/95 via-cream-100/60 to-transparent sm:via-cream-100/45" />
 
-            <div className="relative z-10 mx-auto flex min-h-[300px] max-w-[1440px] items-center px-5 py-8 sm:min-h-[360px] sm:px-8 lg:min-h-[420px] lg:px-10">
-              <div className="max-w-[340px] sm:max-w-lg">
+            <div className="relative z-10 mx-auto flex min-h-75 max-w-360 items-center px-5 py-8 sm:min-h-90 sm:px-8 lg:min-h-105 lg:px-10">
+              <div className="max-w-85 sm:max-w-lg">
                 <h1 className="font-serif text-[40px] leading-[0.96] text-ink sm:text-[52px] lg:text-[60px]">
-                  Jewellery Care
+                  {careData?.title || "Jewellery Care"}
                 </h1>
                 <p className="mt-2 font-serif text-[17px] text-ink sm:mt-3 sm:text-[20px] lg:text-[22px]">
                   Care for every piece, for every chapter.
                 </p>
                 <p className="mt-3 max-w-md text-[13px] leading-relaxed text-ink-soft sm:text-[14px]">
-                  Timeless beauty deserves proper care. Discover expert advice,
-                  practical tips and professional services to keep your
-                  jewellery shining today and for years to come.
+                  {careData?.summary ||
+                    "Timeless beauty deserves proper care. Discover expert advice, practical tips and professional services to keep your jewellery shining today and for years to come."}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link
@@ -296,7 +376,6 @@ export function JewelleryPage() {
               </div>
             </div>
 
-            {/* Script Text on Right */}
             <p className="pointer-events-none absolute right-[5%] bottom-50 z-10 hidden -rotate-6 font-script text-xl leading-tight text-ink-soft sm:text-2xl lg:block font-bold">
               A
               <br />
@@ -308,34 +387,43 @@ export function JewelleryPage() {
         </section>
 
         {/* Main Content Container */}
-        <div className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-360 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
           {/* Quick Care Guides (5 Cards) */}
           <section aria-label="Care guides by material">
-            <div className="flex w-full gap-3 overflow-x-auto pb-2 pt-0.5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-3.5 sm:overflow-visible sm:pb-0 sm:pt-0 md:grid-cols-3 xl:grid-cols-5 lg:gap-4">
-              {CARE_GUIDES.map((guide) => (
-                <div
-                  key={guide.title}
-                  className="group flex w-[140px] shrink-0 snap-start cursor-pointer flex-col items-center rounded-lg border border-line/70 bg-cream-50  text-center transition-all hover:border-sand-400 hover:bg-cream-100/60 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5 sm:text-left"
-                >
-                  <div className="relative size-16 shrink-0 overflow-hidden rounded-md sm:size-16 md:size-18 xl:size-20">
-                    <Image
-                      src={guide.image}
-                      alt={guide.title}
-                      fill
-                      sizes="(max-width: 640px) 70px, 80px"
-                      className="object-cover scale-[1.3] transition-transform duration-300 group-hover:scale-115"
-                    />
-                  </div>
-                  <div className="mt-2.5 min-w-0 flex-1 sm:mt-0">
-                    <h3 className="text-[13px] font-semibold leading-snug text-ink transition-colors group-hover:text-rose-gold-dark sm:text-[14.5px]">
-                      {guide.title}
-                    </h3>
-                    <p className="mt-0.5 text-[11px] text-muted sm:text-[12px]">
-                      {guide.subtitle}
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <div className="flex w-full gap-3 overflow-x-auto pb-2 pt-0.5 snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-3.5 sm:overflow-visible sm:pb-0 sm:pt-0 md:grid-cols-3 xl:grid-cols-5 lg:gap-4">
+              {guides.map((guide) => {
+                const isSelected = activeGuide?.code === guide.code;
+                return (
+                  <button
+                    key={guide.code}
+                    type="button"
+                    onClick={() => setSelectedMaterialCode(guide.code)}
+                    className={`group flex w-35 shrink-0 snap-start cursor-pointer flex-col items-center rounded-lg border p-2 text-center transition-all sm:w-auto sm:flex-row sm:items-center sm:gap-3.5 sm:p-0 sm:text-left ${
+                      isSelected
+                        ? "border-ink bg-cream-100/90 shadow-2xs"
+                        : "border-line/70 bg-cream-50 hover:border-sand-400 hover:bg-cream-100/60"
+                    }`}
+                  >
+                    <div className="relative size-16 shrink-0 overflow-hidden rounded-md sm:size-16 md:size-18 xl:size-20">
+                      <Image
+                        src={guide.image}
+                        alt={guide.title}
+                        fill
+                        sizes="(max-width: 640px) 70px, 80px"
+                        className="object-cover scale-[1.3] transition-transform duration-300 group-hover:scale-115"
+                      />
+                    </div>
+                    <div className="mt-2.5 min-w-0 flex-1 sm:mt-0 sm:pr-2">
+                      <h3 className="text-[13px] font-semibold leading-snug text-ink transition-colors group-hover:text-rose-gold-dark sm:text-[14.5px]">
+                        {guide.title}
+                      </h3>
+                      <p className="mt-0.5 text-[11px] text-muted sm:text-[12px]">
+                        {guide.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -375,24 +463,29 @@ export function JewelleryPage() {
             {/* Right: How to Clean */}
             <section aria-label="How to clean at home">
               <h2 className="font-serif text-[24px] text-ink sm:text-[26px]">
-                How to Clean
+                {activeGuide?.title
+                  ? `How to Clean ${activeGuide.title}`
+                  : "How to Clean"}
               </h2>
               <p className="mt-1 text-[13.5px] text-muted sm:text-[14px]">
-                Gentle care at home.
+                {activeGuide?.summary || "Gentle care at home."}
               </p>
               <div className="mt-5 grid grid-cols-1 items-center gap-5 sm:grid-cols-[1fr_1.3fr]">
                 <div className="relative aspect-square w-full overflow-hidden rounded-md border border-line/60 bg-cream-200">
                   <Image
-                    src={howToCleanImage}
-                    alt="How to clean jewellery"
+                    src={activeGuide?.image || howToCleanImage}
+                    alt={activeGuide?.title || "How to clean jewellery"}
                     fill
                     sizes="(max-width: 640px) 100vw, 350px"
                     className="object-cover"
                   />
                 </div>
                 <div className="flex flex-col gap-4">
-                  {CLEANING_STEPS.map((step) => (
-                    <div key={step.step} className="flex items-start gap-3.5">
+                  {displayCleaningSteps.map((step) => (
+                    <div
+                      key={`${step.step}-${step.title}`}
+                      className="flex items-start gap-3.5"
+                    >
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-cream-200/90 text-[13px] font-bold text-ink sm:size-9 sm:text-[13.5px]">
                         {step.step}
                       </span>
@@ -406,6 +499,12 @@ export function JewelleryPage() {
                       </div>
                     </div>
                   ))}
+                  {activeGuide?.avoid && (
+                    <div className="mt-1 rounded-md border border-amber-200/80 bg-amber-50/70 p-3 text-[12.5px] text-ink-soft">
+                      <span className="font-semibold text-ink">Avoid: </span>
+                      {activeGuide.avoid}
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -562,7 +661,10 @@ export function JewelleryPage() {
                 {FAQS.map((faq, idx) => {
                   const isOpen = openFaq === idx;
                   return (
-                    <div key={faq.question} className="px-5 py-4 sm:px-6 sm:py-4.5">
+                    <div
+                      key={faq.question}
+                      className="px-5 py-4 sm:px-6 sm:py-4.5"
+                    >
                       <button
                         type="button"
                         onClick={() => toggleFaq(idx)}
@@ -600,7 +702,7 @@ export function JewelleryPage() {
           </div>
 
           {/* Banner: Jewellery for a Lifetime */}
-          <section className="relative mt-12 min-h-[145px] overflow-hidden rounded-md border border-line/60 bg-cream-200 sm:mt-16 sm:min-h-[175px]">
+          <section className="relative mt-12 min-h-36.25 overflow-hidden rounded-md border border-line/60 bg-cream-200 sm:mt-16 sm:min-h-43.75">
             <Image
               src={lifetimeHeroImage}
               alt="Jewellery for a Lifetime"
@@ -608,8 +710,8 @@ export function JewelleryPage() {
               sizes="(max-width: 1440px) 100vw, 1440px"
               className="object-cover object-[70%_center] sm:object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-cream-100/95 via-cream-100/60 to-transparent sm:via-cream-100/50" />
-            <div className="relative z-10 flex min-h-[145px] items-center justify-between px-6 py-5 sm:min-h-[175px] sm:px-10">
+            <div className="absolute inset-0 bg-linear-to-r from-cream-100/95 via-cream-100/60 to-transparent sm:via-cream-100/50" />
+            <div className="relative z-10 flex min-h-36.25 items-center justify-between px-6 py-5 sm:min-h-43.75 sm:px-10">
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-6 lg:gap-8">
                 <div>
                   <h2 className="font-serif text-[24px] italic leading-tight text-ink sm:text-[30px] lg:text-[34px]">
@@ -628,7 +730,6 @@ export function JewelleryPage() {
                 </Link>
               </div>
 
-              {/* Right side script */}
               <p className="pointer-events-none hidden -rotate-6 font-script text-xl leading-tight text-ink-soft sm:text-2xl lg:block">
                 Same Beauty
                 <br />
@@ -672,7 +773,6 @@ export function JewelleryPage() {
         </div>
       </main>
 
-      {/* Existing Footer component preserved as requested */}
       <Footer />
     </>
   );
