@@ -25,11 +25,12 @@ type ProductItem = {
 };
 
 const CATEGORIES = ["All", "Rings", "Necklaces", "Earrings", "Bracelets"];
+const STEP = 4;
 
 export function ShopJewellery() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState<"default" | "low" | "high">("default");
-  const [showAll, setShowAll] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(STEP);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { isInWishlist, toggleWishlist } = useCartWishlist();
@@ -143,21 +144,22 @@ export function ShopJewellery() {
       return 0;
     });
 
-  const visibleProducts = showAll ? filtered : filtered.slice(0, 4);
+  const visibleProducts = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
 
   return (
     <section className="bg-cream-50 pt-6 pb-8 sm:pt-8 sm:pb-10">
       <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
         {/* Title & Controls */}
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="font-serif text-2xl text-ink sm:text-[32px]">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="font-serif text-[22px] text-ink sm:text-[30px]">
             Shop Jewellery
           </h1>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Link
               href="/category"
-              className="inline-flex h-8 items-center rounded-full border border-line bg-white px-3 text-[12px] font-medium text-ink transition-colors hover:border-ink"
+              className="inline-flex h-8 items-center rounded-full border border-[#d6cec3] bg-[#f2ede6] px-3 text-[12px] font-medium text-[#1c1815] transition-colors hover:border-[#1c1815] hover:bg-[#e8e0d6] sm:h-9 sm:px-4 sm:text-[13px]"
             >
               Filters
             </Link>
@@ -168,7 +170,7 @@ export function ShopJewellery() {
                   prev === "default" ? "low" : prev === "low" ? "high" : "default"
                 )
               }
-              className="inline-flex h-8 cursor-pointer items-center rounded-full border border-line bg-white px-3 text-[12px] font-medium text-ink transition-colors hover:border-ink"
+              className="inline-flex h-8 cursor-pointer items-center rounded-full border border-[#d6cec3] bg-[#f2ede6] px-3 text-[12px] font-medium text-[#1c1815] transition-colors hover:border-[#1c1815] hover:bg-[#e8e0d6] sm:h-9 sm:px-4 sm:text-[13px]"
             >
               {sortBy === "low" ? "Price: Low" : sortBy === "high" ? "Price: High" : "Sort"}
             </button>
@@ -176,7 +178,7 @@ export function ShopJewellery() {
         </div>
 
         {/* Category Pills */}
-        <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
           {CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat;
             return (
@@ -185,12 +187,12 @@ export function ShopJewellery() {
                 type="button"
                 onClick={() => {
                   setActiveCategory(cat);
-                  setShowAll(false);
+                  setVisibleCount(STEP);
                 }}
-                className={`h-8 shrink-0 cursor-pointer rounded-full px-4 text-[12px] font-medium transition-colors ${
+                className={`h-8 shrink-0 cursor-pointer rounded-full px-3.5 text-[12px] font-medium whitespace-nowrap transition-colors sm:h-9 sm:px-4 sm:text-[13px] ${
                   isActive
                     ? "bg-[#1c1815] text-white"
-                    : "border border-line bg-white text-[#524941] hover:border-[#1c1815]"
+                    : "border border-[#ddd6cc] bg-[#f2ede6] text-[#3a332d] hover:border-[#1c1815] hover:bg-[#e8e0d6]"
                 }`}
               >
                 {cat}
@@ -309,47 +311,56 @@ export function ShopJewellery() {
               })}
         </div>
 
-        {/* View all button */}
-        {!isLoading && filtered.length > 4 && (
-          <button
-            type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="mt-4 flex h-10 w-full cursor-pointer items-center justify-center rounded-lg border border-line bg-white text-[12.5px] font-medium text-ink transition-colors hover:bg-cream-100"
-          >
-            {showAll ? "Show less" : `View all ${filtered.length} pieces`}
-          </button>
+        {/* View more (4-4) button */}
+        {!isLoading && filtered.length > STEP && (
+          <div className="mt-5 flex items-center gap-3">
+            {hasMore ? (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + STEP)}
+                className="flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#cfc6ba] bg-white text-[13.5px] font-medium text-[#1c1815] transition-colors hover:bg-[#f2ede6]"
+              >
+                View more
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setVisibleCount(STEP)}
+                className="flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#cfc6ba] bg-white text-[13.5px] font-medium text-[#1c1815] transition-colors hover:bg-[#f2ede6]"
+              >
+                Show fewer ↑
+              </button>
+            )}
+          </div>
         )}
 
-        {/* The Gold Edit Promo Banner */}
-        <div className="relative mt-6 overflow-hidden rounded-xl border border-line/60 bg-cream-200">
-          <div className="grid grid-cols-1 items-center sm:grid-cols-[1fr_1.2fr]">
-            <div className="relative z-10 p-5 sm:p-8 lg:p-10">
-              <p className="text-[10px] font-medium tracking-[0.2em] text-muted uppercase">
-                Curated Collection
-              </p>
-              <h2 className="mt-1.5 font-serif text-2xl leading-tight text-ink sm:text-4xl">
-                The Gold Edit
-              </h2>
-              <p className="mt-1.5 text-[12.5px] text-ink-soft sm:text-[14px]">
-                Made to be worn on repeat.
-              </p>
-              <Link
-                href="/category"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#1c1815] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-ink-soft"
-              >
-                <span>Shop now</span>
-                <ArrowRightIcon width={13} height={13} />
-              </Link>
-            </div>
-            <div className="relative h-44 w-full sm:h-64 lg:h-72">
-              <Image
-                src={heroSecImg}
-                alt="The Gold Edit"
-                fill
-                sizes="(max-width: 640px) 100vw, 60vw"
-                className="object-cover object-center"
-              />
-            </div>
+        {/* The Gold Edit Promo Banner (Text overlaid cleanly on image) */}
+        <div className="relative mt-6 h-56 w-full overflow-hidden rounded-xl sm:h-72 lg:h-80">
+          <Image
+            src={heroSecImg}
+            alt="The Gold Edit"
+            fill
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-[#f3ebe1]/95 via-[#f3ebe1]/75 to-transparent" />
+          <div className="relative z-10 flex h-full max-w-md flex-col justify-center p-6 sm:p-10 lg:p-12">
+            <p className="text-[10px] font-semibold tracking-[0.22em] text-[#5c5147] uppercase">
+              Curated Collection
+            </p>
+            <h2 className="mt-1.5 font-serif text-3xl leading-tight text-[#1c1815] sm:text-4xl lg:text-5xl">
+              The Gold Edit
+            </h2>
+            <p className="mt-2 text-[13px] text-[#3a332d] sm:text-[15px]">
+              Made to be worn on repeat.
+            </p>
+            <Link
+              href="/category"
+              className="mt-5 inline-flex w-fit items-center gap-2 rounded-lg bg-[#1c1815] px-5 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#3a332d]"
+            >
+              <span>Shop now</span>
+              <ArrowRightIcon width={14} height={14} />
+            </Link>
           </div>
         </div>
       </div>
