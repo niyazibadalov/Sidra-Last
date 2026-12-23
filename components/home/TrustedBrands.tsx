@@ -1,12 +1,39 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "../Icons";
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from "../Icons";
+
+import about1 from "@/app/images/about1.png";
+import craftedImg from "@/app/images/craftedImg.png";
 
 type Brand = {
   name: string;
   renderLogo: () => React.ReactNode;
 };
+
+type IndependentJeweller = {
+  name: string;
+  slug: string;
+  description: string;
+  image: StaticImageData;
+};
+
+const INDEPENDENT_JEWELLERS: IndependentJeweller[] = [
+  {
+    name: "AURA",
+    slug: "maison-eclat",
+    description: "Fine gold and diamonds",
+    image: craftedImg,
+  },
+  {
+    name: "SERA",
+    slug: "veluna",
+    description: "Colourful modern pieces",
+    image: about1,
+  },
+];
 
 const BRANDS: Brand[] = [
   {
@@ -102,10 +129,9 @@ export function TrustedBrands() {
       .then((r) => r.json())
       .then((data) => {
         if (!isMounted) return;
-        // If backend provides groups or brand lists with items
         const rawBrands: Array<{ name: string; logoUrl?: string; slug?: string }> = [];
         if (Array.isArray(data?.groups)) {
-          data.groups.forEach((g: any) => {
+          data.groups.forEach((g: { brands?: Array<{ name: string; logoUrl?: string; slug?: string }> }) => {
             if (Array.isArray(g?.brands)) {
               rawBrands.push(...g.brands);
             }
@@ -166,7 +192,6 @@ export function TrustedBrands() {
     }
   };
 
-  // Autoplay effect
   useEffect(() => {
     if (isPaused) return;
     const interval = setInterval(() => {
@@ -177,58 +202,119 @@ export function TrustedBrands() {
   }, [isPaused]);
 
   return (
-    <section aria-label="Trusted brands" className="border-t border-line/60 bg-cream-50 py-3 sm:py-8">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-10">
-        {/* Title: exactly 2 lines */}
-        <div className="shrink-0 min-w-max">
-          <h3 className="font-serif text-lg leading-tight text-ink sm:text-[21px] text-center mt-5 whitespace-nowrap">
-            Trusted Brands,
-            <br />
-            Extraordinary Jewellery
-          </h3>
-        </div>
-
-        {/* Carousel container */}
-        <div
-          className="relative flex flex-1 items-center overflow-hidden"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          {/* Left Arrow Navigation Button (visible on mobile/tablet < 1024px, hidden on desktop >= 1024px) */}
-          <button
-            type="button"
-            onClick={scrollPrev}
-            aria-label="Previous brands"
-            className="mr-2 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream-200 hover:text-ink lg:hidden"
-          >
-            <ChevronLeftIcon width={20} height={20} />
-          </button>
-
-          {/* Scrollable brands track */}
-          <div
-            ref={scrollRef}
-            className="scrollbar-none flex w-full items-center gap-10 overflow-x-auto scroll-smooth py-2 sm:gap-14"
-          >
-            {/* Render brands list */}
-            {brandsList.concat(brandsList).map((brand, idx) => (
-              <div
-                key={`${brand.name}-${idx}`}
-                className="shrink-0 select-none opacity-85 transition-opacity hover:opacity-100"
-              >
-                {brand.renderLogo()}
-              </div>
-            ))}
+    <section
+      aria-label="Independent Jewellers and Trusted Brands"
+      className="border-t border-line/60 bg-cream-50 py-8 sm:py-10"
+    >
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
+        {/* Independent Jewellers Section */}
+        <div className="mb-10 sm:mb-12">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl text-ink sm:text-[30px]">
+                Independent Jewellers
+              </h2>
+              <p className="mt-1 text-[12.5px] text-muted sm:text-[13.5px]">
+                Discover the people behind the pieces.
+              </p>
+            </div>
+            <Link
+              href="/brands"
+              className="group hidden shrink-0 items-center gap-1 text-[12.5px] font-medium text-ink-soft transition-colors hover:text-ink sm:inline-flex"
+            >
+              <span>View all brands</span>
+              <ArrowRightIcon
+                width={13}
+                height={13}
+                className="transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
           </div>
 
-          {/* Right Arrow Navigation Button */}
-          <button
-            type="button"
-            onClick={scrollNext}
-            aria-label="Next brands"
-            className="ml-2 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream-200 hover:text-ink lg:ml-6"
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            {INDEPENDENT_JEWELLERS.map((jeweller) => (
+              <Link
+                key={jeweller.name}
+                href={`/brands/${jeweller.slug}`}
+                className="group flex flex-col overflow-hidden rounded-lg border border-line/70 bg-white transition-shadow hover:shadow-sm"
+              >
+                <div className="relative aspect-4/3 w-full overflow-hidden bg-[#f2e8dd] sm:aspect-16/9">
+                  <Image
+                    src={jeweller.image}
+                    alt={jeweller.name}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 50vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                  <h3 className="font-serif text-base tracking-[0.14em] text-[#1c1815] sm:text-xl">
+                    {jeweller.name}
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-muted sm:text-[13px]">
+                    {jeweller.description}
+                  </p>
+                  <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#1c1815] transition-colors group-hover:text-rose-gold-dark sm:text-[12.5px]">
+                    <span>Discover shop</span>
+                    <ArrowRightIcon
+                      width={12}
+                      height={12}
+                      className="transition-transform group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Trusted Brands Logos Carousel */}
+        <div className="flex flex-col gap-4 border-t border-line/60 pt-6 lg:flex-row lg:items-center lg:gap-8">
+          <div className="min-w-max shrink-0">
+            <h3 className="whitespace-nowrap text-center font-serif text-lg leading-tight text-ink sm:text-[21px] lg:text-left">
+              Trusted Brands,
+              <br />
+              Extraordinary Jewellery
+            </h3>
+          </div>
+
+          <div
+            className="relative flex flex-1 items-center overflow-hidden"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
           >
-            <ChevronRightIcon width={20} height={20} />
-          </button>
+            <button
+              type="button"
+              onClick={scrollPrev}
+              aria-label="Previous brands"
+              className="mr-2 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream-200 hover:text-ink lg:hidden"
+            >
+              <ChevronLeftIcon width={20} height={20} />
+            </button>
+
+            <div
+              ref={scrollRef}
+              className="scrollbar-none flex w-full items-center gap-10 overflow-x-auto scroll-smooth py-2 sm:gap-14"
+            >
+              {brandsList.concat(brandsList).map((brand, idx) => (
+                <div
+                  key={`${brand.name}-${idx}`}
+                  className="shrink-0 select-none opacity-85 transition-opacity hover:opacity-100"
+                >
+                  {brand.renderLogo()}
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollNext}
+              aria-label="Next brands"
+              className="ml-2 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream-200 hover:text-ink lg:ml-6"
+            >
+              <ChevronRightIcon width={20} height={20} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

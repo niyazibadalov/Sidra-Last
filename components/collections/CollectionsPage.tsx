@@ -92,7 +92,7 @@ export function CollectionsPage() {
         const mapped: RingProduct[] = backendProducts
           .filter((bp: BackendProduct) => bp.colorAndSizes?.[0]?.imageUrls?.[0])
           .map((bp: BackendProduct, idx: number) => {
-            const categoryName = subCatMap[bp.subCategoryId] || "Rings";
+            const categoryName = subCatMap[bp.subCategoryId] || "Other";
             const imageUrl = bp.colorAndSizes[0].imageUrls[0];
             const galleryUrls = bp.colorAndSizes.flatMap((cs) => cs.imageUrls || []);
 
@@ -195,7 +195,6 @@ export function CollectionsPage() {
       }));
     }
   }, [searchParams]);
-
 
   // Toggle hero pill filter
   const handleToggleHeroPill = (pillName: string, category?: string) => {
@@ -558,6 +557,21 @@ export function CollectionsPage() {
     return chips;
   }, [filters, bestsellerOnly]);
 
+  // İstifadəçi heç bir kateqoriya/filtr/axtarış seçməyibsə, əvvəlcə seçim ekranı göstər
+  const showCategoryLanding =
+    !isLoading &&
+    !searchQuery &&
+    filters.categories.length === 0 &&
+    filters.materials.length === 0 &&
+    filters.gemstones.length === 0 &&
+    filters.styles.length === 0 &&
+    filters.sizes.length === 0 &&
+    !filters.gender &&
+    !filters.occasion &&
+    !bestsellerOnly &&
+    filters.minPrice === 0 &&
+    filters.maxPrice === 5000;
+
   return (
     <div className="flex min-h-screen flex-col bg-[#fdfcf9]">
       <TopBar showOnMobile />
@@ -575,7 +589,7 @@ export function CollectionsPage() {
         />
 
         {/* Main Content Area: Sidebar + Products */}
-        <div className="mx-auto max-w-[1440px] px-4 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-16 lg:px-10 lg:pt-8 lg:pb-20">
+        <div className="mx-auto max-w-360 px-4 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-16 lg:px-10 lg:pt-8 lg:pb-20">
           <div className="flex gap-8 lg:gap-10">
             {/* Desktop Filter Sidebar */}
             <div className="hidden lg:block">
@@ -632,7 +646,7 @@ export function CollectionsPage() {
                 </div>
 
                 {appliedChips.length > 0 && (
-                  <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1.5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1.5 snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden">
                     {appliedChips.map((chip) => (
                       <span
                         key={chip.id}
@@ -708,7 +722,7 @@ export function CollectionsPage() {
                 </div>
 
                 {appliedChips.length > 0 && (
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
                     <span className="text-[12px] text-muted">Filters:</span>
                     {appliedChips.map((chip) => (
                       <span
@@ -730,7 +744,7 @@ export function CollectionsPage() {
                 )}
               </div>
 
-              {/* Product Grid / Skeleton Loading */}
+              {/* Product Grid / Skeleton Loading / Category Selection */}
               {isLoading ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6 animate-pulse">
                   {Array.from({ length: 8 }).map((_, i) => (
@@ -743,6 +757,59 @@ export function CollectionsPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              ) : showCategoryLanding ? (
+                <div className="py-4">
+                  <div className="mb-6">
+                    <h2 className="font-serif text-2xl sm:text-3xl text-ink">
+                      Shop by Category
+                    </h2>
+                    <p className="mt-1 text-[13.5px] text-muted">
+                      Choose a category to explore our handcrafted fine jewellery.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+                    {heroPills.map((pill) => {
+                      const count = categoryCounts[pill.category || pill.name] || 0;
+                      return (
+                        <button
+                          key={pill.name}
+                          type="button"
+                          onClick={() => {
+                            handleFilterChange({
+                              ...filters,
+                              categories: [pill.category || pill.name],
+                            });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white text-left shadow-xs transition-all hover:border-sand-400 hover:shadow-md cursor-pointer"
+                        >
+                          <div className="relative aspect-square w-full overflow-hidden bg-[#f5efe6]">
+                            <Image
+                              src={pill.image}
+                              alt={pill.name}
+                              fill
+                              className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          </div>
+                          <div className="flex items-center justify-between p-4">
+                            <div>
+                              <h3 className="font-serif text-[17px] text-ink group-hover:text-sand-700">
+                                {pill.name}
+                              </h3>
+                              <p className="mt-0.5 text-[12px] text-muted">
+                                {count} {count === 1 ? "item" : "items"}
+                              </p>
+                            </div>
+                            <span className="text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink">
+                              →
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : paginatedProducts.length > 0 ? (
                 <div

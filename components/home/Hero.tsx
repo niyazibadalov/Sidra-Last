@@ -103,9 +103,9 @@ export function Hero() {
           />
         </div>
         {/* Soft gradient from left to ensure perfect text readability on mobile and tablet */}
-        <div className="absolute inset-0 bg-gradient-to-r from-cream-200/95 via-cream-200/70 to-transparent sm:from-cream-200/90 sm:via-cream-200/50 md:from-cream-200/80 md:via-cream-200/30 md:to-transparent lg:hidden" />
+        <div className="absolute inset-0 bg-linear-to-r from-cream-200/95 via-cream-200/70 to-transparent sm:from-cream-200/90 sm:via-cream-200/50 md:from-cream-200/80 md:via-cream-200/30 md:to-transparent lg:hidden" />
 
-        {/* Top-right script text: hidden on mobile (< 768px) per user request */}
+        {/* Top-right script text: hidden on mobile (< 768px) */}
         <p
           key={`script-${index}`}
           className="animate-fade-up pointer-events-none absolute top-8 right-6 z-10 hidden font-script text-2xl leading-[1.15] text-white drop-shadow-sm sm:top-10 sm:right-8 md:top-8 md:right-8 md:block md:text-[24px] lg:top-12 lg:right-12 xl:right-16 lg:text-[32px]"
@@ -122,10 +122,10 @@ export function Hero() {
         </p>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto max-w-360 px-4 sm:px-6 md:px-8 lg:px-10">
         <div
           key={`text-${index}`}
-          className="flex min-h-[530px] max-w-[280px] flex-col justify-center py-10 sm:min-h-[560px] sm:max-w-[340px] md:min-h-[500px] md:max-w-[390px] md:py-10 lg:min-h-[560px] lg:max-w-[520px] lg:py-16 xl:min-h-[600px]"
+          className="flex min-h-132.5 max-w-70 flex-col justify-center py-10 sm:min-h-140 sm:max-w-85 md:min-h-125 md:max-w-97.5 md:py-10 lg:min-h-140 lg:max-w-130 lg:py-16 xl:min-h-150"
         >
           <p className="animate-fade-up flex gap-3 text-[10px] font-medium tracking-[0.22em] text-ink-soft uppercase sm:gap-4 md:text-[10px] lg:text-[10.5px]">
             {slide.eyebrow.map((w) => (
@@ -143,7 +143,7 @@ export function Hero() {
           </h1>
 
           <p
-            className="animate-fade-up mt-3 max-w-[260px] text-[13px] leading-relaxed text-ink-soft sm:max-w-[320px] sm:text-[13.5px] md:mt-3.5 md:max-w-[360px] md:text-[13.5px] lg:mt-5 lg:max-w-sm lg:text-[15px]"
+            className="animate-fade-up mt-3 max-w-65 text-[13px] leading-relaxed text-ink-soft sm:max-w-80 sm:text-[13.5px] md:mt-3.5 md:max-w-90 md:text-[13.5px] lg:mt-5 lg:max-w-sm lg:text-[15px]"
             style={{ animationDelay: "160ms" }}
           >
             {slide.subtitle[0]} <br className="hidden sm:block md:hidden lg:block" />

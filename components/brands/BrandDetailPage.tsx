@@ -265,9 +265,12 @@ export function BrandDetailPage({ slug }: { slug: string }) {
 
   const { isInWishlist, toggleWishlist } = useCartWishlist();
 
-  // Filter products by selected category
+  // Filter products by active tab & selected category
   const filteredProducts = brand.products
     .filter((prod) => {
+      if (activeTab === "Best Sellers" && prod.badge !== "Bestseller") {
+        return false;
+      }
       if (selectedCategory === "All") return true;
       if (selectedCategory === "Diamonds") {
         return (
@@ -279,6 +282,10 @@ export function BrandDetailPage({ slug }: { slug: string }) {
       return prod.category === selectedCategory;
     })
     .sort((a, b) => {
+      if (activeTab === "New") {
+        if (a.badge === "New" && b.badge !== "New") return -1;
+        if (b.badge === "New" && a.badge !== "New") return 1;
+      }
       if (sortBy === "Price: Low to High") return a.price - b.price;
       if (sortBy === "Price: High to Low") return b.price - a.price;
       return 0;
@@ -286,6 +293,9 @@ export function BrandDetailPage({ slug }: { slug: string }) {
 
   const handleTabClick = (tab: Tab) => {
     setActiveTab(tab);
+    if (tab === "Jewellery") {
+      setSelectedCategory("All");
+    }
     if (tab === "Collections") {
       document.getElementById("signature-collections")?.scrollIntoView({ behavior: "smooth" });
     } else if (tab === "About") {
@@ -314,9 +324,9 @@ export function BrandDetailPage({ slug }: { slug: string }) {
               className="object-cover object-right"
             />
           </div>
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#ede5dc] via-[#ede5dc]/90 sm:via-[#ede5dc]/80 to-transparent sm:to-[#ede5dc]/10" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-[#ede5dc] via-[#ede5dc]/90 sm:via-[#ede5dc]/80 to-transparent sm:to-[#ede5dc]/10" />
 
-          <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+          <div className="mx-auto max-w-360 px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
             {/* Breadcrumb */}
             <nav aria-label="Breadcrumb" className="mb-5 hidden lg:flex items-center gap-1.5 text-[11px] text-muted">
               <Link href="/" className="hover:text-ink transition-colors">Home</Link>
@@ -327,7 +337,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
             </nav>
 
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-              {/* Identity: Monogram + text lines + buttons (Centered on mobile/tablet, left-aligned on lg desktop) */}
+              {/* Identity: Monogram + text lines + buttons */}
               <div className="flex flex-col items-center text-center lg:items-start lg:text-left gap-4 max-w-xl mx-auto lg:mx-0">
                 {/* Monogram Box + 3 text lines */}
                 <div className="flex flex-col items-center text-center lg:flex-row lg:items-center lg:text-left gap-4 sm:gap-5">
@@ -370,7 +380,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                   </div>
                 </div>
 
-                {/* Buttons starting from a NEW ROW directly aligned with center on mobile, left on desktop */}
+                {/* Buttons */}
                 <div className="flex items-center justify-center lg:justify-start gap-3 pt-1 w-full">
                   <button
                     type="button"
@@ -392,13 +402,13 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* Far Right Text: TIMELESS BEYOND TRENDS (Standard horizontal text stacked in 3 lines with a line below) */}
+              {/* Far Right Text */}
               <div className="hidden lg:flex flex-col items-end justify-center pr-2">
                 <div className="text-right">
                   <p className="text-[11px] font-normal uppercase tracking-[0.22em] text-[#3d3630] leading-tight select-none">
                     TIMELESS<br />BEYOND<br />TRENDS
                   </p>
-                  <span className="mt-2 block h-[1px] w-8 bg-[#3d3630]/60 ml-auto" />
+                  <span className="mt-2 block h-px w-8 bg-[#3d3630]/60 ml-auto" />
                 </div>
               </div>
             </div>
@@ -407,7 +417,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
 
         {/* 5 NAVIGATION TABS */}
         <section aria-label="Brand navigation" className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-md">
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
             <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar py-3">
               {TABS.map((tab) => {
                 const isActive = activeTab === tab;
@@ -422,7 +432,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                   >
                     {tab}
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1c1815]" />
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#1c1815]" />
                     )}
                   </button>
                 );
@@ -431,9 +441,9 @@ export function BrandDetailPage({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* 4 TRUST / PERK BADGES (Horizontal scrollable on mobile/tablet, grid on lg desktop) */}
+        {/* 4 TRUST / PERK BADGES */}
         <section aria-label="Brand perks" className="border-b border-line bg-white py-4">
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
             <div className="flex items-center gap-6 overflow-x-auto no-scrollbar lg:grid lg:grid-cols-4 lg:gap-6 py-1">
               {TRUST_PERKS.map((perk, idx) => (
                 <div key={idx} className="flex shrink-0 items-center gap-3">
@@ -450,9 +460,9 @@ export function BrandDetailPage({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* FEATURE BANNER: Éclat Lumière (Hidden on mobile and tablet, visible on lg desktop) */}
-        <section aria-label="Feature collection banner" className="hidden lg:block mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10">
-          <div className="relative isolate min-h-[220px] sm:min-h-[240px] overflow-hidden rounded-xs bg-[#e8ded3] border border-[#e2d5c5]">
+        {/* FEATURE BANNER: Éclat Lumière */}
+        <section aria-label="Feature collection banner" className="hidden lg:block mx-auto max-w-360 px-4 py-5 sm:px-6 lg:px-10">
+          <div className="relative isolate min-h-55 sm:min-h-60 overflow-hidden rounded-xs bg-[#e8ded3] border border-[#e2d5c5]">
             <Image
               src={eclatLumiereImg}
               alt={brand.featureBanner.title}
@@ -461,7 +471,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
               sizes="(min-width: 1440px) 1360px, 100vw"
             />
             {/* Soft cream fade on left */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ebdcd0]/95 via-[#ebdcd0]/80 to-transparent sm:w-[55%]" />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#ebdcd0]/95 via-[#ebdcd0]/80 to-transparent sm:w-[55%]" />
 
             <div className="relative z-10 flex h-full flex-col justify-center p-6 sm:p-8 lg:p-10 max-w-md">
               <h2 className="font-serif text-2xl sm:text-3xl text-[#1c1815]">
@@ -486,8 +496,8 @@ export function BrandDetailPage({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* SHOP [BRAND NAME] SECTION (Compact cards, height reduced) */}
-        <section id="shop-brand" aria-labelledby="shop-heading" className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10 scroll-mt-14">
+        {/* SHOP [BRAND NAME] SECTION */}
+        <section id="shop-brand" aria-labelledby="shop-heading" className="mx-auto max-w-360 px-4 py-5 sm:px-6 lg:px-10 scroll-mt-14">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-line pb-3">
             <div>
               <h2 id="shop-heading" className="font-serif text-2xl sm:text-3xl text-[#1c1815]">
@@ -532,7 +542,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
             })}
           </div>
 
-          {/* 8 Product Grid (4 columns × 2 rows, reduced card height) */}
+          {/* Product Grid */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-4 pt-1">
             {filteredProducts.map((prod) => {
               const inWishlist = isInWishlist(prod.id);
@@ -541,19 +551,24 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                   key={prod.id}
                   className="group relative flex flex-col overflow-hidden rounded-xs border border-[#eee7de] bg-[#fbf9f6] transition-shadow hover:shadow-sm"
                 >
-                  {/* Image Container with compact height */}
-                  <div className="relative aspect-[4/3] w-full">
-                    <Image
-                      src={prod.image}
-                      alt={prod.name}
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                      className="object-cover"
-                    />
+                  {/* Image Container with Link */}
+                  <div className="relative aspect-4/3 w-full">
+                    <Link
+                      href={`/category/${prod.id}`}
+                      className="absolute inset-0 z-0 block cursor-pointer"
+                    >
+                      <Image
+                        src={prod.image}
+                        alt={prod.name}
+                        fill
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </Link>
 
                     {/* Badge */}
                     {prod.badge && (
-                      <span className={`absolute top-2 left-2 rounded-xs px-2 py-0.5 text-[10px] font-medium tracking-wide ${
+                      <span className={`pointer-events-none absolute top-2 left-2 rounded-xs px-2 py-0.5 text-[10px] font-medium tracking-wide ${
                         prod.badge === "Bestseller" ? "bg-[#fbe4be] text-[#6b4715]" : "bg-[#fef3c7] text-[#785b1c]"
                       }`}>
                         {prod.badge}
@@ -566,6 +581,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                       aria-label={`${inWishlist ? "Remove from" : "Add to"} wishlist: ${prod.name}`}
                       onClick={(e) => {
                         e.preventDefault();
+                        e.stopPropagation();
                         toggleWishlist({
                           id: prod.id,
                           name: prod.name,
@@ -576,7 +592,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                           brand: brand.name,
                         });
                       }}
-                      className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-white/80 text-ink shadow-2xs backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer"
+                      className="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-full bg-white/80 text-ink shadow-2xs backdrop-blur-xs transition-transform hover:scale-110 cursor-pointer"
                     >
                       <HeartIcon
                         width={13}
@@ -588,7 +604,10 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                   </div>
 
                   {/* Product Details */}
-                  <div className="flex flex-1 flex-col p-3">
+                  <Link
+                    href={`/category/${prod.id}`}
+                    className="relative z-10 flex flex-1 flex-col p-3 cursor-pointer"
+                  >
                     <h3 className="font-serif text-[14px] text-[#1c1815] font-normal group-hover:text-rose-gold-dark transition-colors line-clamp-1">
                       {prod.name}
                     </h3>
@@ -602,7 +621,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                         {prod.variants} variants
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 </article>
               );
             })}
@@ -610,9 +629,8 @@ export function BrandDetailPage({ slug }: { slug: string }) {
         </section>
 
         {/* CRAFTED WITH INTENTION BANNER */}
-        <section aria-label="Crafted with intention" className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10">
-          <div className="relative isolate overflow-hidden rounded-xs bg-[#f6ede4] border border-[#e5d8cb] min-h-[160px] sm:min-h-[175px] flex items-center">
-            {/* Image extending across left half */}
+        <section aria-label="Crafted with intention" className="mx-auto max-w-360 px-4 py-5 sm:px-6 lg:px-10">
+          <div className="relative isolate overflow-hidden rounded-xs bg-[#f6ede4] border border-[#e5d8cb] min-h-40 sm:min-h-43.75 flex items-center">
             <div className="absolute inset-y-0 left-0 w-full sm:w-[50%] lg:w-[60%]">
               <Image
                 src={craftedImg}
@@ -622,14 +640,11 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 className="object-cover object-left sm:object-center"
               />
             </div>
-            {/* Seamless gradient fade into cream */}
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-[#f6ede4]/60 to-[#f6ede4] sm:from-transparent sm:via-[#f6ede4]/75 sm:to-[#f6ede4]" />
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-transparent via-[#f6ede4]/60 to-[#f6ede4] sm:from-transparent sm:via-[#f6ede4]/75 sm:to-[#f6ede4]" />
 
             <div className="relative z-10 flex w-full flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 sm:p-6 lg:p-8">
-              {/* Left spacer so text is nicely positioned */}
               <div className="hidden sm:block sm:w-[32%] lg:w-[35%] shrink-0" />
 
-              {/* Center Content */}
               <div className="flex-1 max-w-md">
                 <h2 className="font-serif text-2xl sm:text-3xl text-[#1c1815] font-normal leading-tight">
                   Crafted with intention
@@ -648,7 +663,6 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* Right Decorative Text: PEOPLE CRAFT COMMUNITY A BRIGHTER TOMORROW */}
               <div className="hidden lg:flex items-center justify-end pr-4 sm:pr-8 shrink-0 select-none">
                 <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] leading-relaxed text-[#4d443d] font-light text-left">
                   PEOPLE<br />
@@ -662,8 +676,8 @@ export function BrandDetailPage({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* SIGNATURE COLLECTIONS (Horizontal scrollable on mobile/tablet, grid on lg desktop) */}
-        <section id="signature-collections" aria-labelledby="sig-heading" className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10 scroll-mt-14">
+        {/* SIGNATURE COLLECTIONS */}
+        <section id="signature-collections" aria-labelledby="sig-heading" className="mx-auto max-w-360 px-4 py-5 sm:px-6 lg:px-10 scroll-mt-14">
           <div className="mb-3">
             <h2 id="sig-heading" className="font-serif text-2xl sm:text-2xl text-[#1c1815]">
               Signature Collections
@@ -676,9 +690,8 @@ export function BrandDetailPage({ slug }: { slug: string }) {
               return (
                 <div
                   key={col.id}
-                  className="group relative isolate flex flex-col justify-between overflow-hidden rounded-xs border border-[#eee5da] bg-[#f7efe6] min-h-[145px] sm:min-h-[155px] p-5 transition-shadow hover:shadow-sm shrink-0 w-[270px] sm:w-[320px] lg:w-auto"
+                  className="group relative isolate flex flex-col justify-between overflow-hidden rounded-xs border border-[#eee5da] bg-[#f7efe6] min-h-36.25 sm:min-h-38.75 p-5 transition-shadow hover:shadow-sm shrink-0 w-67.5 sm:w-[320px] lg:w-auto"
                 >
-                  {/* Image seamlessly filling right side of card */}
                   <div className="w-full">
                     <Image
                       src={colImage}
@@ -688,10 +701,8 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                       className="object-cover"
                     />
                   </div>
-                  {/* Soft gradient from cream to transparent */}
-                  <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#f7efe6] via-[#f7efe6]/90 to-transparent w-[68%]" />
+                  <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-[#f7efe6] via-[#f7efe6]/90 to-transparent w-[68%]" />
 
-                  {/* Text on top of card */}
                   <div className="relative z-10 max-w-[55%]">
                     <h3 className="font-serif text-lg sm:text-xl text-[#1c1815] group-hover:text-rose-gold-dark transition-colors font-normal">
                       {col.title}
@@ -716,8 +727,8 @@ export function BrandDetailPage({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* ABOUT [BRAND NAME] SECTION (Centered on mobile/tablet, single horizontal row on lg desktop) */}
-        <section id="about-brand" aria-labelledby="about-heading" className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10 scroll-mt-14">
+        {/* ABOUT [BRAND NAME] SECTION */}
+        <section id="about-brand" aria-labelledby="about-heading" className="mx-auto max-w-360 px-4 py-6 sm:px-6 lg:px-10 scroll-mt-14">
           <div className="mb-3 text-center lg:text-left">
             <h2 id="about-heading" className="font-serif text-2xl sm:text-2xl text-[#1c1815]">
               About {brand.name}
@@ -725,7 +736,6 @@ export function BrandDetailPage({ slug }: { slug: string }) {
           </div>
 
           <div className="flex flex-col items-center text-center lg:flex-row lg:items-center lg:justify-between lg:text-left gap-5 sm:gap-6 py-2">
-            {/* Landscape Rectangular Image (about1) */}
             <div className="relative w-full sm:w-64 lg:w-56 h-36 sm:h-40 lg:h-30 shrink-0 overflow-hidden rounded-xs bg-[#222]">
               <Image
                 src={about1}
@@ -736,7 +746,6 @@ export function BrandDetailPage({ slug }: { slug: string }) {
               />
             </div>
 
-            {/* Story Text + Black Button (Centered on mobile/tablet) */}
             <div className="flex-1 max-w-xl flex flex-col items-center lg:items-start">
               <p className="text-[12px] sm:text-[13px] leading-relaxed text-[#4d443d]">
                 {brand.aboutText}
@@ -752,9 +761,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
               </div>
             </div>
 
-            {/* 4 Horizontal Stat/Metric Items (Centered on mobile/tablet, aligned on lg desktop) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#eee5da] w-full lg:w-auto justify-items-center lg:justify-items-start">
-              {/* Item 1: Calendar */}
               <div className="flex items-center gap-2.5 text-left">
                 <svg className="size-5 shrink-0 text-[#1c1815]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                   <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -768,7 +775,6 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* Item 2: Monument / Eiffel Tower */}
               <div className="flex items-center gap-2.5 text-left">
                 <svg className="size-5 shrink-0 text-[#1c1815]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                   <path d="M12 2v20M6 22l6-18 6 18M7.5 17h9M9 12h6" />
@@ -779,7 +785,6 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* Item 3: Leaf */}
               <div className="flex items-center gap-2.5 text-left">
                 <LeafIcon width={19} height={19} className="shrink-0 text-[#1c1815]" />
                 <div className="text-[11px] leading-tight">
@@ -788,7 +793,6 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* Item 4: People / Community */}
               <div className="flex items-center gap-2.5 text-left">
                 <svg className="size-5 shrink-0 text-[#1c1815]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5}>
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -807,7 +811,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
 
         {/* 5 BOTTOM TRUST BADGES */}
         <section aria-label="Why choose Sidra" className="border-t border-line bg-white mt-4">
-          <ul className="mx-auto grid max-w-[1440px] grid-cols-4 gap-2 px-4 py-6 sm:gap-5 sm:px-6 lg:grid-cols-5 lg:px-10">
+          <ul className="mx-auto grid max-w-360 grid-cols-4 gap-2 px-4 py-6 sm:gap-5 sm:px-6 lg:grid-cols-5 lg:px-10">
             {FOOTER_TRUST.map(({ icon: Icon, mobileIcon: MobileIcon, title, text }, index) => (
               <li
                 key={title}
@@ -818,7 +822,7 @@ export function BrandDetailPage({ slug }: { slug: string }) {
                 <MobileIcon width={25} height={25} className="shrink-0 lg:hidden text-[#8b6f4e]" />
                 <Icon width={24} height={24} className="hidden shrink-0 lg:block text-[#8b6f4e]" />
                 <div>
-                  <p className="max-w-[90px] text-[10px] font-medium leading-snug sm:text-[11px] lg:max-w-none text-[#1c1815]">
+                  <p className="max-w-22.5 text-[10px] font-medium leading-snug sm:text-[11px] lg:max-w-none text-[#1c1815]">
                     {title}
                   </p>
                   <p className="mt-0.5 hidden text-[10px] text-muted lg:block">{text}</p>
