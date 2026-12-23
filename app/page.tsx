@@ -1,7 +1,7 @@
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
-import { Hero } from "@/components/home/Hero";
 import { ImpactBanner } from "@/components/home/ImpactBanner";
 import { ShopByCategory } from "@/components/home/Categories";
+import { ShopJewellery } from "@/components/home/ShopJewellery";
 import { StoryBanners } from "@/components/home/StoryBanners";
 import { TrustBar } from "@/components/home/TrustBar";
 import { TrustedBrands } from "@/components/home/TrustedBrands";
@@ -15,7 +15,7 @@ export default function Home() {
       <TopBar />
       <Header />
       <main className="flex-1">
-        <Hero />
+        <ShopJewellery />
         <TrustBar />
         <ShopByCategory />
         <FeaturedProducts />
