@@ -1,7 +1,7 @@
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
-import { ImpactBanner } from "@/components/home/ImpactBanner";
 import { ShopByCategory } from "@/components/home/Categories";
 import { ShopJewellery } from "@/components/home/ShopJewellery";
+import SpotlightBanner from "@/components/home/SpotlightBanner";
 import { StoryBanners } from "@/components/home/StoryBanners";
 import { TrustBar } from "@/components/home/TrustBar";
 import { TrustedBrands } from "@/components/home/TrustedBrands";
@@ -19,8 +19,8 @@ export default function Home() {
         <TrustBar />
         <ShopByCategory />
         <FeaturedProducts />
+        <SpotlightBanner />
         <StoryBanners />
-        <ImpactBanner />
         <TrustedBrands />
       </main>
       <Footer />
