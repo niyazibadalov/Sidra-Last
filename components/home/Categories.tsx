@@ -87,7 +87,7 @@ export function ShopByCategory() {
         </div>
 
         {/* Circular Category Items */}
-        <div className="flex w-full gap-3.5 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible sm:pb-0 sm:pt-0 md:gap-5 lg:grid-cols-9 lg:gap-4">
+        <div className="flex w-full gap-3.5 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible sm:pb-0 sm:pt-0 md:gap-5 lg:grid-cols-9 lg:gap-4">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.name}

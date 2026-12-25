@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowRightIcon, HeartIcon } from "../Icons";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRightIcon, ChevronDownIcon, HeartIcon } from "../Icons";
 import { fetchProducts, fetchSubCategories } from "@/lib/api/products";
 import { fetchHomeData } from "@/lib/api/home";
 import type { BackendProduct, HomeProductItem } from "@/lib/api/types";
@@ -27,12 +27,51 @@ type ProductItem = {
 const CATEGORIES = ["All", "Rings", "Necklaces", "Earrings", "Bracelets"];
 const STEP = 4;
 
+function FilterIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={16}
+      height={16}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.65}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M2 7h5m4 0h11M2 17h11m4 0h5M11 7a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0M17.6 17a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0" />
+    </svg>
+  );
+}
+
+function SortIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={15}
+      height={15}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.65}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M6 21V3L2 7M6 3l4 4M18 3v18l-4-4m4 4 4-4" />
+    </svg>
+  );
+}
+
 export function ShopJewellery() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState<"default" | "low" | "high">("default");
   const [visibleCount, setVisibleCount] = useState(STEP);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const sectionRef = useRef<HTMLElement>(null);
   const { isInWishlist, toggleWishlist } = useCartWishlist();
 
   useEffect(() => {
@@ -61,10 +100,14 @@ export function ShopJewellery() {
               const categoryName = subCatMap[bp.subCategoryId] || "Other";
               const priceVal = bp.discountedPrice || bp.originalPrice || 0;
               const hasDiscount = Boolean(
-                bp.discountedPrice && bp.originalPrice && bp.originalPrice > bp.discountedPrice
+                bp.discountedPrice &&
+                  bp.originalPrice &&
+                  bp.originalPrice > bp.discountedPrice
               );
               const discountPercent = hasDiscount
-                ? Math.round(((bp.originalPrice - bp.discountedPrice) / bp.originalPrice) * 100)
+                ? Math.round(
+                    ((bp.originalPrice - bp.discountedPrice) / bp.originalPrice) * 100
+                  )
                 : 0;
               const materialParts = [
                 bp.specifications?.purity,
@@ -82,12 +125,12 @@ export function ShopJewellery() {
                 id: String(bp.id),
                 name: bp.name,
                 category: categoryName,
-                material: materialParts.length ? materialParts.join(" · ") : "18K Gold",
+                material: materialParts.length ? materialParts.join(" • ") : "18K Gold",
                 price: `$${Math.round(priceVal).toLocaleString()}`,
                 originalPrice: hasDiscount
                   ? `$${Math.round(bp.originalPrice).toLocaleString()}`
                   : undefined,
-                discountBadge: hasDiscount ? `-${discountPercent}%` : undefined,
+                discountBadge: hasDiscount ? `−${discountPercent}%` : undefined,
                 numericPrice: Math.round(priceVal),
                 variants: `${variantCount} variant${variantCount > 1 ? "s" : ""}`,
                 badge: hasDiscount ? undefined : idx === 0 ? "New" : undefined,
@@ -98,22 +141,26 @@ export function ShopJewellery() {
           mapped = homeRes.famousProducts.map((hp: HomeProductItem, idx: number) => {
             const priceVal = hp.discountedPrice || hp.originalPrice || 0;
             const hasDiscount = Boolean(
-              hp.discountedPrice && hp.originalPrice && hp.originalPrice > hp.discountedPrice
+              hp.discountedPrice &&
+                hp.originalPrice &&
+                hp.originalPrice > hp.discountedPrice
             );
             const discountPercent = hasDiscount
-              ? Math.round(((hp.originalPrice - hp.discountedPrice) / hp.originalPrice) * 100)
+              ? Math.round(
+                  ((hp.originalPrice - hp.discountedPrice) / hp.originalPrice) * 100
+                )
               : 0;
 
             return {
               id: String(hp.id),
               name: hp.name,
               category: "Jewellery",
-              material: hp.description || "18K Gold · Fine Jewellery",
+              material: hp.description || "18K Gold • Fine Jewellery",
               price: `$${Math.round(priceVal).toLocaleString()}`,
               originalPrice: hasDiscount
                 ? `$${Math.round(hp.originalPrice).toLocaleString()}`
                 : undefined,
-              discountBadge: hasDiscount ? `-${discountPercent}%` : undefined,
+              discountBadge: hasDiscount ? `−${discountPercent}%` : undefined,
               numericPrice: Math.round(priceVal),
               variants: "1 variant",
               badge: hasDiscount ? undefined : idx === 0 ? "New" : undefined,
@@ -146,22 +193,28 @@ export function ShopJewellery() {
 
   const visibleProducts = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
+  const remainingCount = Math.max(0, filtered.length - visibleCount);
+  const isSortActive = sortBy !== "default";
 
   return (
-    <section className="bg-cream-50 pt-6 pb-8 sm:pt-8 sm:pb-10">
+    <section
+      ref={sectionRef}
+      className="border-b border-rule bg-paper pt-5 pb-0 sm:pt-7"
+    >
       <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
         {/* Title & Controls */}
         <div className="flex items-center justify-between gap-2">
-          <h1 className="font-serif text-[22px] text-ink sm:text-[30px]">
+          <h1 className="font-serif text-[24px] leading-tight tracking-[-0.025em] text-ink-ref sm:text-[30px]">
             Shop Jewellery
           </h1>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href="/category"
-              className="inline-flex h-8 items-center rounded-full border border-[#d6cec3] bg-[#f2ede6] px-3 text-[12px] font-medium text-[#1c1815] transition-colors hover:border-[#1c1815] hover:bg-[#e8e0d6] sm:h-9 sm:px-4 sm:text-[13px]"
+              className="inline-flex h-[35px] items-center gap-1.5 rounded-full border border-rule bg-paper px-3 text-[13px] font-normal text-ink-ref transition-colors hover:border-stone-border hover:bg-stone-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring sm:h-9 sm:px-4"
             >
-              Filters
+              <FilterIcon />
+              <span>Filters</span>
             </Link>
             <button
               type="button"
@@ -170,47 +223,67 @@ export function ShopJewellery() {
                   prev === "default" ? "low" : prev === "low" ? "high" : "default"
                 )
               }
-              className="inline-flex h-8 cursor-pointer items-center rounded-full border border-[#d6cec3] bg-[#f2ede6] px-3 text-[12px] font-medium text-[#1c1815] transition-colors hover:border-[#1c1815] hover:bg-[#e8e0d6] sm:h-9 sm:px-4 sm:text-[13px]"
+              aria-pressed={isSortActive}
+              className={`inline-flex h-[35px] cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-normal transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring sm:h-9 sm:px-4 ${
+                isSortActive
+                  ? "border-ink-ref bg-ink-ref text-white hover:bg-[#2c2824]"
+                  : "border-rule bg-paper text-ink-ref hover:border-stone-border hover:bg-stone-hover"
+              }`}
             >
-              {sortBy === "low" ? "Price: Low" : sortBy === "high" ? "Price: High" : "Sort"}
+              <SortIcon />
+              <span>
+                {sortBy === "low"
+                  ? "Price: Low"
+                  : sortBy === "high"
+                    ? "Price: High"
+                    : "Sort"}
+              </span>
             </button>
           </div>
         </div>
 
         {/* Category Pills */}
-        <div className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
-          {CATEGORIES.map((cat) => {
-            const isActive = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(cat);
-                  setVisibleCount(STEP);
-                }}
-                className={`h-8 shrink-0 cursor-pointer rounded-full px-3.5 text-[12px] font-medium whitespace-nowrap transition-colors sm:h-9 sm:px-4 sm:text-[13px] ${
-                  isActive
-                    ? "bg-[#1c1815] text-white"
-                    : "border border-[#ddd6cc] bg-[#f2ede6] text-[#3a332d] hover:border-[#1c1815] hover:bg-[#e8e0d6]"
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+        <div className="-mx-4 mt-3.5 overflow-x-auto px-4 pb-3 scrollbar-none sm:mx-0 sm:px-0">
+          <div className="flex w-max items-center gap-1.5 sm:gap-2">
+            {CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setVisibleCount(STEP);
+                  }}
+                  aria-pressed={isActive}
+                  className={`h-[33px] shrink-0 cursor-pointer rounded-full border px-3.5 text-[12.8px] tracking-[-0.01em] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring sm:h-9 sm:px-4 sm:text-[13px] ${
+                    isActive
+                      ? "border-ink-ref bg-ink-ref font-bold text-paper hover:bg-[#2c2824]"
+                      : "border-transparent bg-pill font-normal text-ink-ref hover:bg-pill-hover"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
+      </div>
 
+      {/* Reference hairline divider between pills and product grid */}
+      <div className="border-t border-rule" />
+
+      <div className="mx-auto max-w-360 px-4 pt-3 pb-6 sm:px-6 sm:pt-5 sm:pb-8 lg:px-10">
         {/* Products Grid */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
           {isLoading
-            ? Array.from({ length: 4 }).map((_, i) => (
+            ? Array.from({ length: STEP }).map((_, i) => (
                 <div
                   key={i}
-                  className="animate-pulse overflow-hidden rounded-lg border border-[#eee7de] bg-[#fbf9f6]"
+                  className="animate-pulse overflow-hidden rounded-[2px] border border-card-border bg-card-surface"
                 >
                   <div className="aspect-4/3 w-full bg-[#efe4d9]" />
-                  <div className="space-y-2 p-3">
+                  <div className="space-y-2 p-2.5 sm:p-3">
                     <div className="h-4 w-3/4 rounded-sm bg-[#efe4d9]" />
                     <div className="h-3 w-1/2 rounded-sm bg-[#efe4d9]/70" />
                     <div className="h-4 w-1/3 rounded-sm bg-[#efe4d9]" />
@@ -222,15 +295,15 @@ export function ShopJewellery() {
                 return (
                   <article
                     key={product.id}
-                    className="group relative flex flex-col overflow-hidden rounded-lg border border-[#eee7de] bg-[#fbf9f6] transition-shadow hover:shadow-sm"
+                    className="group relative flex flex-col overflow-hidden rounded-[2px] border border-card-border bg-card-surface transition-shadow hover:shadow-sm"
                   >
                     <div className="relative aspect-4/3 w-full overflow-hidden bg-[#f2e8dd]">
                       {(product.discountBadge || product.badge) && (
                         <span
-                          className={`pointer-events-none absolute top-2 left-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                          className={`pointer-events-none absolute top-2 left-2 z-10 rounded-[2px] px-1.5 py-[3px] text-[9.7px] leading-none font-bold ${
                             product.discountBadge
-                              ? "bg-[#9c4b37] text-white"
-                              : "bg-white/90 text-[#1c1815]"
+                              ? "bg-sale-bg text-sale"
+                              : "bg-badge-new-bg text-badge-new-ink"
                           }`}
                         >
                           {product.discountBadge || product.badge}
@@ -239,7 +312,7 @@ export function ShopJewellery() {
 
                       <Link
                         href={`/category/${product.id}`}
-                        className="absolute inset-0 z-0 block cursor-pointer"
+                        className="absolute inset-0 z-0 block cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
                       >
                         <Image
                           src={product.image}
@@ -270,38 +343,42 @@ export function ShopJewellery() {
                           });
                         }}
                         aria-label={isLiked ? "Remove from wishlist" : "Add to wishlist"}
-                        className="absolute top-2 right-2 z-10 grid size-7 cursor-pointer place-items-center rounded-full bg-white/85 text-ink shadow-2xs backdrop-blur-xs transition-colors hover:bg-white hover:text-[#b74134]"
+                        className="absolute top-2 right-2 z-10 grid size-[25px] cursor-pointer place-items-center rounded-full bg-[#fffefa] text-ink-ref shadow-2xs transition-colors hover:bg-white hover:text-sale focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring"
                       >
                         <HeartIcon
-                          width={14}
-                          height={14}
-                          className={isLiked ? "fill-[#b74134] text-[#b74134]" : "text-ink"}
+                          width={12}
+                          height={12}
+                          className={isLiked ? "fill-sale text-sale" : "text-ink-ref"}
                         />
                       </button>
                     </div>
 
                     <Link
                       href={`/category/${product.id}`}
-                      className="flex flex-1 flex-col p-3"
+                      className="flex flex-1 flex-col p-[11px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring sm:p-3"
                     >
-                      <h3 className="line-clamp-1 font-serif text-[14px] text-[#1c1815] transition-colors group-hover:text-rose-gold-dark">
+                      <h3 className="line-clamp-1 font-serif text-[13.5px] leading-snug tracking-[-0.01em] text-ink-ref transition-colors group-hover:text-rose-gold-dark sm:text-[14.5px]">
                         {product.name}
                       </h3>
-                      <p className="mt-0.5 line-clamp-1 text-[11px] text-muted">
+                      <p className="mt-1 line-clamp-1 text-[10.9px] text-muted-ref sm:text-[11.5px]">
                         {product.material}
                       </p>
-                      <div className="mt-2.5 flex items-baseline justify-between border-t border-[#f0eae1] pt-2">
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-[13.5px] font-semibold text-[#1c1815]">
+                      <div className="mt-2.5 flex items-baseline justify-between gap-2 border-t border-card-border pt-2">
+                        <div className="flex min-w-0 items-baseline gap-1.5">
+                          <span
+                            className={`text-[13.1px] font-bold sm:text-[13.5px] ${
+                              product.originalPrice ? "text-sale" : "text-ink-ref"
+                            }`}
+                          >
                             {product.price}
                           </span>
                           {product.originalPrice && (
-                            <span className="text-[11px] text-muted line-through">
+                            <span className="text-[10px] text-muted-ref line-through sm:text-[11px]">
                               {product.originalPrice}
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-muted">
+                        <span className="shrink-0 text-[10px] text-muted-ref">
                           {product.variants}
                         </span>
                       </div>
@@ -311,56 +388,96 @@ export function ShopJewellery() {
               })}
         </div>
 
+        {/* Empty State */}
+        {!isLoading && filtered.length === 0 && (
+          <div className="py-12 text-center">
+            <p className="font-serif text-xl text-ink-ref">No matching jewellery</p>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveCategory("All");
+                setSortBy("default");
+                setVisibleCount(STEP);
+              }}
+              className="mt-4 inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-ink-ref px-6 text-[14px] font-bold text-white transition-colors hover:bg-[#2c2824] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring"
+            >
+              Shop all jewellery
+            </button>
+          </div>
+        )}
+
         {/* View more (4-4) button */}
         {!isLoading && filtered.length > STEP && (
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-4 sm:mt-5">
             {hasMore ? (
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + STEP)}
-                className="flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#cfc6ba] bg-white text-[13.5px] font-medium text-[#1c1815] transition-colors hover:bg-[#f2ede6]"
+                className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-button-outline bg-paper text-[14px] font-bold text-ink-ref transition-colors hover:bg-stone-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring"
               >
-                View more
+                <span>
+                  View more ({remainingCount} left)
+                </span>
+                <ChevronDownIcon width={16} height={16} />
               </button>
             ) : (
               <button
                 type="button"
-                onClick={() => setVisibleCount(STEP)}
-                className="flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#cfc6ba] bg-white text-[13.5px] font-medium text-[#1c1815] transition-colors hover:bg-[#f2ede6]"
+                onClick={() => {
+                  setVisibleCount(STEP);
+                  sectionRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+                className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-button-outline bg-paper text-[14px] font-bold text-ink-ref transition-colors hover:bg-stone-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring"
               >
-                Show fewer ↑
+                <span>Show fewer</span>
+                <ChevronDownIcon width={16} height={16} className="rotate-180" />
               </button>
             )}
           </div>
         )}
+      </div>
 
-        {/* The Gold Edit Promo Banner (Text overlaid cleanly on image) */}
-        <div className="relative mt-6 h-56 w-full overflow-hidden rounded-xl sm:h-72 lg:h-80">
-          <Image
-            src={heroSecImg}
-            alt="The Gold Edit"
-            fill
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-linear-to-r from-[#f3ebe1]/95 via-[#f3ebe1]/75 to-transparent" />
-          <div className="relative z-10 flex h-full max-w-md flex-col justify-center p-6 sm:p-10 lg:p-12">
-            <p className="text-[10px] font-semibold tracking-[0.22em] text-[#5c5147] uppercase">
-              Curated Collection
-            </p>
-            <h2 className="mt-1.5 font-serif text-3xl leading-tight text-[#1c1815] sm:text-4xl lg:text-5xl">
-              The Gold Edit
-            </h2>
-            <p className="mt-2 text-[13px] text-[#3a332d] sm:text-[15px]">
-              Made to be worn on repeat.
-            </p>
-            <Link
-              href="/category"
-              className="mt-5 inline-flex w-fit items-center gap-2 rounded-lg bg-[#1c1815] px-5 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#3a332d]"
-            >
-              <span>Shop now</span>
-              <ArrowRightIcon width={14} height={14} />
-            </Link>
+      {/* The Gold Edit Promo Banner */}
+      <div className="bg-enriched py-3 sm:py-5">
+        <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
+          <div className="relative h-[168px] w-full overflow-hidden rounded-[9px] bg-[#efe5d5] sm:h-[260px] lg:h-[310px]">
+            <Image
+              src={heroSecImg}
+              alt="The Gold Edit"
+              fill
+              sizes="(max-width: 640px) 100vw, 1440px"
+              className="object-cover object-[76%_center] sm:object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(249,240,225,0.92) 0%, rgba(249,240,225,0.72) 44%, rgba(249,240,225,0) 70%)",
+              }}
+            />
+            <div className="relative z-10 flex h-full max-w-[68%] flex-col justify-center px-4 py-4 sm:max-w-md sm:px-9 sm:py-8 lg:px-12">
+              <p className="text-[9px] font-bold tracking-[0.11em] text-gold-label uppercase sm:text-[10.5px]">
+                Curated Collection
+              </p>
+              <h2 className="mt-1 font-serif text-[25px] leading-[1.08] tracking-[-0.015em] text-ink-editorial sm:mt-1.5 sm:text-4xl lg:text-5xl">
+                The Gold
+                <br className="sm:hidden" /> Edit
+              </h2>
+              <p className="mt-1.5 text-[10.5px] leading-snug text-ink-editorial sm:mt-2.5 sm:text-[14.5px]">
+                Made to be worn on repeat.
+              </p>
+              <Link
+                href="/category"
+                className="mt-3.5 inline-flex h-[30px] w-fit items-center gap-2 rounded-[4px] bg-ink-editorial px-3 text-[12px] font-bold text-[#fffdf8] transition-colors hover:bg-[#342f2a] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring sm:mt-5 sm:h-10 sm:px-5 sm:text-[13px]"
+              >
+                <span>Shop now</span>
+                <ArrowRightIcon width={13} height={13} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

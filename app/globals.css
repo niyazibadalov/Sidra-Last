@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* SIDRA design tokens — warm cream palette taken from the design PDF */
+/* SIDRA design tokens — aligned with SIDRA_Mobile_Shopping_Enriched.html */
 @theme {
   --color-cream-50: #fdfbf8;
   --color-cream-100: #f8f4ef;
@@ -14,6 +14,34 @@
   --color-ink-soft: #3a3531;
   --color-muted: #776e66;
   --color-line: #e6ddd2;
+
+  /* Reference shop / editorial / footer tokens */
+  --color-paper: #fcf9f4;
+  --color-enriched: #f8f4ee;
+  --color-ink-ref: #1b1815;
+  --color-ink-editorial: #201e1b;
+  --color-muted-ref: #726b62;
+  --color-muted-editorial: #776e63;
+  --color-rule: #e2dbd1;
+  --color-rule-soft: #ded5ca;
+  --color-card-surface: #fdfbf6;
+  --color-card-border: #e4dfd5;
+  --color-pill: #f2ede6;
+  --color-pill-hover: #e7e5e0;
+  --color-stone-hover: #efeeeb;
+  --color-stone-border: #bdb8af;
+  --color-button-outline: #aaa093;
+  --color-sale: #a1412f;
+  --color-sale-bg: #f3d7ce;
+  --color-badge-new-bg: #fff1c3;
+  --color-badge-new-ink: #554116;
+  --color-focus-ring: #a56d28;
+  --color-gold-label: #755c40;
+  --color-spotlight-label: #806443;
+  --color-spotlight-surface: #eee7db;
+  --color-forest: #18392f;
+  --color-forest-ink: #f7f2e8;
+  --color-footer-surface: #f1ebe2;
 }
 
 @theme inline {
@@ -29,6 +57,20 @@ html {
 body {
   background: var(--color-cream-100);
   color: var(--color-ink);
+}
+
+/* Hide scrollbars cleanly on horizontal pill rails & carousels (all browsers) */
+.scrollbar-none,
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @keyframes fade-up {

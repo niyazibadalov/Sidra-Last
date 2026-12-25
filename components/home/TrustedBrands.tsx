@@ -238,7 +238,7 @@ export function TrustedBrands() {
                 href={`/brands/${jeweller.slug}`}
                 className="group flex flex-col overflow-hidden rounded-lg border border-line/70 bg-white transition-shadow hover:shadow-sm"
               >
-                <div className="relative aspect-4/3 w-full overflow-hidden bg-[#f2e8dd] sm:aspect-16/9">
+                <div className="relative aspect-4/3 w-full overflow-hidden bg-[#f2e8dd] sm:aspect-video">
                   <Image
                     src={jeweller.image}
                     alt={jeweller.name}
