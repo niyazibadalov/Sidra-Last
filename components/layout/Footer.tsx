@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRightIcon } from "../Icons";
+import { ArrowRightIcon, PlusIcon } from "../Icons";
 
 const FOOTER_LINKS = [
-  { label: "Shop jewellery", href: "/category" },
-  { label: "New arrivals", href: "/category" },
-  { label: "Gifts under $500", href: "/gifts" },
-  { label: "My wishlist", href: "/wishlist" },
-  { label: "Shopping bag", href: "/cart" },
-  { label: "Our story", href: "/stories" },
-];
+  { label: "Shop Jewellery", href: "/category", icon: "plus" },
+  { label: "New arrivals", href: "/category", icon: "plus" },
+  { label: "Gifts under $500", href: "/gifts", icon: "plus" },
+  { label: "Restock alerts", href: "/newsletter", icon: "plus" },
+  { label: "Explore more", href: "/collections", icon: "arrow" },
+  { label: "About us", href: "/stories", icon: "plus" },
+  { label: "Categories", href: "/category", icon: "plus" },
+  { label: "Jewellers", href: "/brands", icon: "plus" },
+  { label: "My account", href: "/account", icon: "plus" },
+  { label: "Customer support", href: "/help", icon: "plus" },
+  { label: "Join the waitlist", href: "/create-account", icon: "plus" },
+  { label: "Buyer early access", href: "/join", icon: "plus" },
+  { label: "Seller early access", href: "/contact", icon: "plus" },
+] as const;
 
 export function Footer() {
   const scrollToTop = () => {
@@ -18,66 +25,53 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-rule-soft bg-footer-surface pt-8 pb-6 text-ink-editorial sm:pt-10 sm:pb-8">
-      <div className="mx-auto max-w-360 px-4 sm:px-8 lg:px-10">
-        {/* Centered Brand Logo */}
+    <footer className="mt-2 bg-[#faf8f6] pt-[9px] pb-[calc(85px+env(safe-area-inset-bottom))] text-[#201d19] lg:pb-10">
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
+        {/* Centered Brand Mark */}
         <div className="text-center">
-          <Link
-            href="/"
-            className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          >
-            <span className="font-serif text-[29px] leading-none font-bold tracking-[0.14em] text-ink-editorial sm:text-[38px]">
+          <Link href="/" className="inline-block">
+            <span
+              className="text-[25px] leading-[1.05] font-bold tracking-[0.39em] text-[#201d19] sm:text-[32px]"
+              style={{ fontFamily: "var(--font-bodoni), Georgia, serif" }}
+            >
               SIDRA
             </span>
-            <p className="mt-1.5 text-[7.5px] font-normal tracking-[0.26em] text-muted-editorial uppercase sm:mt-2 sm:text-[10px]">
+            <p className="mt-1 text-[7px] font-bold tracking-[0.20em] text-[#201d19] uppercase sm:text-[9px]">
               Jewellery lives further
             </p>
           </Link>
         </div>
 
-        {/* 2-Column Arrow Links */}
+        {/* 2-Column Links */}
         <nav
           aria-label="Footer"
-          className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-x-6 gap-y-2.5 sm:mt-9 sm:max-w-2xl sm:gap-x-16 sm:gap-y-3.5"
+          className="mx-auto mt-[13px] grid max-w-2xl grid-cols-2 gap-x-[22px] gap-y-[2px] sm:mt-6 sm:gap-x-14 sm:gap-y-2"
         >
           {FOOTER_LINKS.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="group flex items-center justify-between rounded-sm border-b border-transparent py-1 text-[11.6px] font-normal text-ink-editorial transition-colors hover:border-rule-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:text-[14px]"
+              className="group flex items-center justify-between px-[2px] py-[5px] text-[13px] font-normal text-[#201d19] transition-opacity hover:opacity-70"
             >
-              <span>{link.label}</span>
-              <ArrowRightIcon
-                width={12}
-                height={12}
-                className="shrink-0 text-ink-editorial transition-transform group-hover:translate-x-0.5 sm:h-[14px] sm:w-[14px]"
-              />
+              <span className="truncate pr-2">{link.label}</span>
+              {link.icon === "arrow" ? (
+                <ArrowRightIcon width={15} height={15} className="shrink-0" />
+              ) : (
+                <PlusIcon width={14} height={14} className="shrink-0" />
+              )}
             </Link>
           ))}
         </nav>
 
-        {/* Bottom Copyright & Back to Top */}
-        <div className="mt-6 flex items-center justify-between border-t border-rule-soft pt-4 text-[10.8px] text-muted-editorial sm:mt-9 sm:pt-5 sm:text-[12px]">
-          <p>© SIDRA</p>
+        {/* Bottom Back to top */}
+        <div className="flex justify-end pt-[7px]">
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-bold text-ink-editorial transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="inline-flex cursor-pointer items-center gap-1 text-[12px] font-normal text-[#201d19] transition-opacity hover:opacity-70"
           >
             <span>Back to top</span>
-            <svg
-              viewBox="0 0 24 24"
-              width={12}
-              height={12}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.65}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 21V3M5 10l7-7 7 7" />
-            </svg>
+            <span aria-hidden="true">↑</span>
           </button>
         </div>
       </div>

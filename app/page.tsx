@@ -1,12 +1,12 @@
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { GoldEditBanner } from "@/components/home/GoldEditBanner";
 import { ShopByCategory } from "@/components/home/Categories";
-import { ShopJewellery } from "@/components/home/ShopJewellery";
-import SpotlightBanner from "@/components/home/SpotlightBanner";
-import { StoryBanners } from "@/components/home/StoryBanners";
+// import { ShopJewellery } from "@/components/home/ShopJewellery";
+import { SpotlightBanner } from "@/components/home/SpotlightBanner";
 import { TrustBar } from "@/components/home/TrustBar";
-import { TrustedBrands } from "@/components/home/TrustedBrands";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { TopBar } from "@/components/layout/TopBar";
 
 export default function Home() {
@@ -14,16 +14,16 @@ export default function Home() {
     <>
       <TopBar />
       <Header />
-      <main className="flex-1">
-        <ShopJewellery />
+      <main className="flex-1 bg-[#faf8f6] pb-20 lg:pb-0">
+        {/* <ShopJewellery /> */}
+        <GoldEditBanner />
         <TrustBar />
         <ShopByCategory />
         <FeaturedProducts />
         <SpotlightBanner />
-        <StoryBanners />
-        <TrustedBrands />
       </main>
       <Footer />
+      <MobileBottomNav />
     </>
   );
 }

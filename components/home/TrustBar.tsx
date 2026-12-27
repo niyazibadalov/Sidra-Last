@@ -1,58 +1,36 @@
 import {
   DiamondIcon,
-  LeafIcon,
-  ReturnBoxIcon,
+  GlobeIcon,
+  HeartIcon,
   ShieldCheckIcon,
-  TruckIcon,
+  SparklesIcon,
+  StoreIcon,
 } from "../Icons";
 
-const PROPOSITIONS = [
-  {
-    icon: DiamondIcon,
-    title: "Curated & Verified",
-    subtitle: "Jewellery",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Secure Payments",
-    subtitle: "Worldwide",
-  },
-  {
-    icon: TruckIcon,
-    title: "Global Delivery",
-    subtitle: "To 100+ Countries",
-  },
-  {
-    icon: ReturnBoxIcon,
-    title: "Easy Returns",
-    subtitle: "Hassle-Free",
-  },
-  {
-    icon: LeafIcon,
-    title: "A More Sustainable",
-    subtitle: "Future",
-  },
+const BENEFITS = [
+  { icon: DiamondIcon, title: "Beyond Ordinary Jewellery" },
+  { icon: StoreIcon, title: "Discover Independent Designers" },
+  { icon: SparklesIcon, title: "Unique & Handcrafted Pieces" },
+  { icon: ShieldCheckIcon, title: "Authenticity Matters" },
+  { icon: HeartIcon, title: "Your Style, Your Story" },
+  { icon: GlobeIcon, title: "A World of Jewellery" },
 ];
 
 export function TrustBar() {
   return (
-    <section aria-label="Why choose Sidra" className="border-b border-line bg-cream-50">
-      <div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:px-10 lg:py-8">
-        <ul className="grid grid-cols-2 gap-3 min-[400px]:gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5 lg:gap-8">
-          {PROPOSITIONS.map((item) => {
+    <section aria-label="Why choose Sidra" className="bg-[#faf8f6]">
+      <div className="mx-auto max-w-360 px-4 pt-[19px] pb-[23px] sm:px-6 sm:py-8 lg:px-10">
+        <ul className="grid grid-cols-2 gap-x-[12px] gap-y-[14px] sm:grid-cols-3 sm:gap-x-6 sm:gap-y-5">
+          {BENEFITS.map((item) => {
             const Icon = item.icon;
             return (
-              <li
-                key={item.title}
-                className="flex min-w-0 items-center gap-2.5 sm:gap-4 transition-transform hover:-translate-y-0.5"
-              >
-                <div className="grid size-11 shrink-0 place-items-center rounded-full bg-cream-200/90 text-ink ring-1 ring-line sm:size-14">
-                  <Icon width={22} height={22} className="sm:h-7 sm:w-7" strokeWidth={1.4} />
+              <li key={item.title} className="flex min-w-0 items-center gap-[9px]">
+                <div className="grid size-[43px] shrink-0 place-items-center rounded-full bg-[#f3ece0] text-[#211e18]">
+                  <Icon width={24} height={24} strokeWidth={1.5} />
                 </div>
-                <div className="min-w-0 text-[12px] leading-tight sm:text-[13px] sm:leading-snug">
-                  <p className="font-medium text-ink break-words">{item.title}</p>
-                  <p className="text-[11px] text-muted sm:text-[12px]">{item.subtitle}</p>
-                </div>
+                <strong className="min-w-0 text-[13px] leading-[1.22] font-bold text-[#201d19]">
+                  {item.title}
+                </strong>
               </li>
             );
           })}
@@ -61,3 +39,5 @@ export function TrustBar() {
     </section>
   );
 }
+
+export default TrustBar;

@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
-import { DM_Serif_Display, Inter, Nothing_You_Could_Do } from "next/font/google";
+import { Bodoni_Moda, DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CartWishlistProvider } from "@/context/CartWishlistContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toast } from "@/components/common/Toast";
 import { CookieConsent } from "@/components/cookie-consent/CookieConsent";
 
-const inter = Inter({
-  variable: "--font-inter",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "700"],
 });
 
-const display = DM_Serif_Display({
-  variable: "--font-display",
-  weight: "400",
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin", "latin-ext"],
+  weight: ["400", "600", "700"],
 });
 
-const hand = Nothing_You_Could_Do({
-  variable: "--font-hand",
-  weight: "400",
+const bodoni = Bodoni_Moda({
+  variable: "--font-bodoni",
   subsets: ["latin"],
+  weight: ["700"],
 });
 
 export const metadata: Metadata = {
@@ -33,9 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${display.variable} ${hand.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${playfair.variable} ${bodoni.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="flex min-h-full flex-col bg-[#faf8f6] font-sans text-[#201d19]">
         <AuthProvider>
           <CartWishlistProvider>
             {children}
@@ -47,4 +48,3 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
-
