@@ -1,6 +1,6 @@
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { GoldEditBanner } from "@/components/home/GoldEditBanner";
-import { ShopByCategory } from "@/components/home/Categories";
+import { ShopByCategory, ShopByOccasion } from "@/components/home/Categories";
 // import { ShopJewellery } from "@/components/home/ShopJewellery";
 import { SpotlightBanner } from "@/components/home/SpotlightBanner";
 import { TrustBar } from "@/components/home/TrustBar";
@@ -20,6 +20,7 @@ export default function Home() {
         <TrustBar />
         <ShopByCategory />
         <FeaturedProducts />
+        <ShopByOccasion />
         <SpotlightBanner />
       </main>
       <Footer />

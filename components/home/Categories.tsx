@@ -51,7 +51,6 @@ export function ShopByCategory() {
   return (
     <section aria-labelledby="shop-by-category-title" className="bg-[#faf8f6] py-2 sm:py-6">
       <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
-        {/* Shop by Category */}
         <div className="mb-3 flex items-baseline justify-between gap-3 sm:mb-5">
           <h2
             id="shop-by-category-title"
@@ -85,39 +84,47 @@ export function ShopByCategory() {
             </Link>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* Shop by Occasion */}
-        <div className="mt-7 sm:mt-10">
-          <h2 className="mb-3 font-serif text-[25px] leading-[1.2] font-normal tracking-[-0.035em] text-[#201d19] sm:mb-5 sm:text-[28px]">
-            Shop by Occasion
-          </h2>
+export function ShopByOccasion() {
+  return (
+    <section aria-labelledby="shop-by-occasion-title" className="bg-[#faf8f6] py-3 sm:py-6">
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
+        <h2
+          id="shop-by-occasion-title"
+          className="mb-3 font-serif text-[25px] leading-[1.2] font-normal tracking-[-0.035em] text-[#201d19] sm:mb-5 sm:text-[28px]"
+        >
+          Shop by Occasion
+        </h2>
 
-          <div className="grid grid-cols-4 gap-[8px] sm:gap-4 lg:gap-5">
-            {OCCASIONS.map((item) => (
-              <Link
-                key={item.title}
-                href={item.href}
-                className="group relative aspect-[0.82] overflow-hidden rounded-[9px] bg-[#ccc1b5] sm:aspect-[4/3]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-[45%] bottom-0"
-                  style={{
-                    background: "linear-gradient(transparent, #20140fc4)",
-                  }}
-                />
-                <span className="absolute inset-x-1 bottom-[7px] text-center text-[12px] font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.27)] sm:bottom-3.5 sm:text-[15px]">
-                  {item.title}
-                </span>
-              </Link>
-            ))}
-          </div>
+        <div className="grid grid-cols-4 gap-[8px] sm:gap-4 lg:gap-5">
+          {OCCASIONS.map((item) => (
+            <Link
+              key={item.title}
+              href={item.href}
+              className="group relative aspect-[0.82] overflow-hidden rounded-[9px] bg-[#ccc1b5] sm:aspect-[4/3]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.image}
+                alt={item.title}
+                className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-[45%] bottom-0"
+                style={{
+                  background: "linear-gradient(transparent, #20140fc4)",
+                }}
+              />
+              <span className="absolute inset-x-1 bottom-[7px] text-center text-[12px] font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.27)] sm:bottom-3.5 sm:text-[15px]">
+                {item.title}
+              </span>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
